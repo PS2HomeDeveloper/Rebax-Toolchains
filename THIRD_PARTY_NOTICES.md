@@ -9,6 +9,7 @@ The toolchain packages are built from the projects below. Each project keeps its
 | GNU Binutils 2.45 | Assembler and linker for PlayStation 1 | GNU GPL 3.0 or later | https://www.gnu.org/software/binutils/ |
 | GCC 15.2.0 (PlayStation 2 EE) | C and C++ compiler for the PlayStation 2 Emotion Engine, using the PlayStation 2 patches of the ps2dev project | GNU GPL 3.0 or later | https://gcc.gnu.org, patches: https://github.com/ps2dev/gcc |
 | GNU Binutils 2.45 (PlayStation 2 EE, IOP, DVP) | Assembler and linker for the PlayStation 2 processors, using the PlayStation 2 patches of the ps2dev project | GNU GPL 3.0 or later | https://www.gnu.org/software/binutils/, patches: https://github.com/ps2dev/binutils-gdb |
+| Oxide VCL and Oxide VUSL | Vector unit compiler and shading language compiler for the PlayStation 2 | MIT or Apache License 2.0 | https://github.com/glampert/oxide-vcl |
 
 ## Source code of the GPL programs
 

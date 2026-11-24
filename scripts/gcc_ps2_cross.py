@@ -1,6 +1,7 @@
 import argparse, glob, os, re, shutil, subprocess, sys
 
 import gcc_ps2
+import oxide
 
 ANDROID_ABIS = {
     "arm64-v8a": {"clang": "aarch64-linux-android", "host": "aarch64-linux-android", "api": "21", "machine": 0xB7},
@@ -531,7 +532,7 @@ def cmake_build(c, src, extra):
 def build_dvp(c):
     pins = read_pins(c.repos["dvp"], "dvp")
     src = {}
-    for key, name in (("BINUTILS", "binutils-gdb"), ("MASP", "masp"), ("OPENVCL", "openvcl")):
+    for key, name in (("BINUTILS", "binutils-gdb"), ("MASP", "masp")):
         pre = "PS2TOOLCHAIN_DVP_" + key
         src[key] = os.path.join(c.work, "dvp-" + name)
         c.source.append("dvp %s %s" % (name, clone(pins[pre + "_REPO_URL"], pins[pre + "_DEFAULT_REPO_REF"], src[key])))
@@ -552,10 +553,16 @@ def build_dvp(c):
         run([c.p["ar"], "rc", os.path.join(stub, "lib", "libgnurx.a")])
         cmake_build(c, src["MASP"], ["-DCMAKE_C_FLAGS=-I%s/include" % stub,
                                      "-DCMAKE_EXE_LINKER_FLAGS=-static -L%s/lib" % stub])
-        cmake_build(c, src["OPENVCL"], ["-DCMAKE_EXE_LINKER_FLAGS=-static"])
-        return
-    cmake_build(c, src["MASP"], [])
-    cmake_build(c, src["OPENVCL"], ["-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc"])
+    else:
+        cmake_build(c, src["MASP"], [])
+    build_oxide(c)
+
+
+def build_oxide(c):
+    kind = c.p["kind"]
+    linker = c.p["cc"].split()[0] if kind in ("windows", "android", "linux") else None
+    readobj = os.path.join(c.p["path"], "llvm-readobj") if kind == "windows" else None
+    c.source.append(oxide.build(c.host_id, c.ps2dev, c.work, linker, readobj))
 
 
 def elf_info(path):
@@ -644,6 +651,7 @@ def build(host_id, out, work):
     global WINDOWS_BUILD
     c = Ctx()
     c.p = make_profile(host_id)
+    c.host_id = host_id
     WINDOWS_BUILD = c.p["kind"] == "windows"
     c.ps2dev = os.path.abspath(out)
     c.work = os.path.abspath(work)

@@ -17,7 +17,7 @@ def main():
     elif a.host in gcc_ps2_cross.HOST_IDS:
         gcc_ps2_cross.build(a.host, a.out, a.work)
     else:
-        gcc_ps2.build(a.out, a.work)
+        gcc_ps2.build(a.out, a.work, a.host)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 import argparse, glob, os, shutil, subprocess, sys
 
+import oxide
+
 REPOS = [
     ("dvp", "https://github.com/ps2dev/ps2toolchain-dvp.git"),
     ("iop", "https://github.com/ps2dev/ps2toolchain-iop.git"),
@@ -74,7 +76,7 @@ def finish(ps2dev):
                 remove_path(os.path.join(lib, name))
 
 
-def build(out, work):
+def build(out, work, host=None):
     ps2dev = os.path.abspath(out)
     work = os.path.abspath(work)
     for d in (ps2dev, work):
@@ -93,11 +95,13 @@ def build(out, work):
         folder = os.path.join(work, "ps2toolchain-" + name)
         run(["git", "clone", "--depth", "1", "-b", REF, url, folder])
         source.append("ps2toolchain-%s %s %s" % (name, url, capture(["git", "rev-parse", "HEAD"], folder)))
-        source.extend("  " + pin for pin in read_pins(folder))
-        run(["bash", "./toolchain.sh"], cwd=folder, env=env)
+        source.extend("  " + pin for pin in read_pins(folder) if "OPENVCL" not in pin)
+        steps = ["1", "2"] if name == "dvp" else []
+        run(["bash", "./toolchain.sh"] + steps, cwd=folder, env=env)
 
     prune(ps2dev)
     finish(ps2dev)
+    source.append(oxide.build(host, ps2dev, work))
 
     with open(os.path.join(ps2dev, "SOURCE.txt"), "w") as f:
         f.write("\n".join(source) + "\n")

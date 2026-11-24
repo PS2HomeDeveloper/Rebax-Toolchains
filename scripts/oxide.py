@@ -68,7 +68,6 @@ def check_windows_imports(path, readobj):
 
 def build(host_id, ps2dev, work, linker=None, readobj=None):
     if host_id not in TARGETS:
-        print("Oxide VCL: no Rust target exists for %s, the tools are not included" % host_id, flush=True)
         return "oxide-vcl not included for %s (no Rust target)" % host_id
     triple, kind = TARGETS[host_id]
     src = os.path.abspath(os.path.join(work, "oxide-vcl"))

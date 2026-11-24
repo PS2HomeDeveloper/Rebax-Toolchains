@@ -532,10 +532,11 @@ def cmake_build(c, src, extra):
 def build_dvp(c):
     pins = read_pins(c.repos["dvp"], "dvp")
     src = {}
-    for key, name in (("BINUTILS", "binutils-gdb"), ("MASP", "masp")):
+    for key, name in dvp_sources(c):
         pre = "PS2TOOLCHAIN_DVP_" + key
         src[key] = os.path.join(c.work, "dvp-" + name)
         c.source.append("dvp %s %s" % (name, clone(pins[pre + "_REPO_URL"], pins[pre + "_DEFAULT_REPO_REF"], src[key])))
+    c.dvp_src = src
     patch_libiberty(src["BINUTILS"], False)
     env = host_env(c)
     env["CFLAGS"] = binutils_flags(c)
@@ -558,7 +559,18 @@ def build_dvp(c):
     build_oxide(c)
 
 
+def dvp_sources(c):
+    items = [("BINUTILS", "binutils-gdb"), ("MASP", "masp")]
+    if c.host_id not in oxide.TARGETS:
+        items.append(("OPENVCL", "openvcl"))
+    return items
+
+
 def build_oxide(c):
+    if "OPENVCL" in c.dvp_src:
+        cmake_build(c, c.dvp_src["OPENVCL"], ["-DCMAKE_EXE_LINKER_FLAGS=-static"])
+        c.source.append("oxide-vcl not included for %s (no Rust target), openvcl is used instead" % c.host_id)
+        return
     kind = c.p["kind"]
     linker = c.p["cc"].split()[0] if kind in ("windows", "android", "linux") else None
     readobj = os.path.join(c.p["path"], "llvm-readobj") if kind == "windows" else None

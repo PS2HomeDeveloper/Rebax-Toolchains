@@ -93,13 +93,12 @@ def sha256(path):
 
 
 def add_flat(tf, root, top):
-    tf.add(root, arcname=top, recursive=False)
     for base, dirs, files in os.walk(root):
         dirs.sort()
         for name in sorted(dirs + files):
             path = os.path.join(base, name)
             tf.inodes.clear()
-            tf.add(path, arcname=os.path.join(top, os.path.relpath(path, root)), recursive=False)
+            tf.add(path, arcname=os.path.relpath(path, root), recursive=False)
 
 
 def pack(root, top, name, dest):

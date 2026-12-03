@@ -43,8 +43,10 @@ jobs:
       - name: Download and extract LLVM source
         if: matrix.toolchain == 'clang'
         shell: bash
+        env:
+          LLVM_VERSION: "23.1.7"
         run: |
-          curl -fsSL -o llvm-src.tar.xz "https://github.com/llvm/llvm-project/releases/download/llvmorg-20.1.8/llvm-project-20.1.8.src.tar.xz"
+          curl -fsSL -o llvm-src.tar.xz "https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/llvm-project-${LLVM_VERSION}.src.tar.xz"
           mkdir llvm-src
           if [ "$RUNNER_OS" = "Windows" ]; then
             tar -xf llvm-src.tar.xz -C llvm-src --strip-components=1 --exclude='*/test/*' --exclude='*/unittests/*'

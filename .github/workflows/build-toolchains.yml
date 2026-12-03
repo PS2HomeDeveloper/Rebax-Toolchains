@@ -49,7 +49,7 @@ jobs:
           curl -fsSL -o llvm-src.tar.xz "https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/llvm-project-${LLVM_VERSION}.src.tar.xz"
           mkdir llvm-src
           if [ "$RUNNER_OS" = "Windows" ]; then
-            tar -xf llvm-src.tar.xz -C llvm-src --strip-components=1 --exclude='*/test/*' --exclude='*/unittests/*' --exclude='*/mlgo-utils/*'
+            tar -xf llvm-src.tar.xz -C llvm-src --strip-components=1 --exclude='*/test/*' --exclude='*/unittests/*' --exclude='*/mlgo-utils/combine_training_corpus.py' --exclude='*/mlgo-utils/extract_ir.py' --exclude='*/mlgo-utils/make_corpus.py'
           else
             tar -xf llvm-src.tar.xz -C llvm-src --strip-components=1
           fi
